@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aprendamos las Vocales</title>
+    <style>
+        :root {
+            --primary-coral: #FF6B6B;
+            --soft-bg: #F1F9F1;
+            --success: #2ecc71;
+            --error: #e74c3c;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+            background-color: #2f3640;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Contenedor tipo Smartphone */
+        #app-container {
+            width: 360px;
+            height: 640px;
+            background-color: var(--soft-bg);
+            border: 12px solid #1a1a1a;
+            border-radius: 40px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 20px;
+            text-align: center;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .active { display: flex; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- ESTILOS DE LA INTERFAZ DE INICIO (SEGÚN TU IMAGEN) --- */
+        .title-main {
+            color: var(--primary-coral);
+            font-size: 42px;
+            margin-bottom: 50px;
+            line-height: 1.1;
+            font-weight: bold;
+        }
+
+        .icons-home {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .icon-box {
+            font-size: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .welcome-text {
+            font-size: 22px;
+            color: #000;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        .btn-comenzar {
+            background-color: var(--primary-coral);
+            color: white;
+            border: none;
+            padding: 12px 50px;
+            font-size: 32px;
+            border-radius: 40px;
+            cursor: pointer;
+            box-shadow: 0 8px #d64545;
+            transition: 0.2s;
+            min-width: 220px;
+        }
+
+        .btn-comenzar:active { transform: translateY(4px); box-shadow: 0 2px #d64545; }
+
+        /* --- RESTO DE ESTILOS --- */
+        .vowel-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .vowel-btn {
+            width: 110px; height: 110px; font-size: 60px; border-radius: 25px;
+            border: none; color: white; cursor: pointer; display: flex;
+            align-items: center; justify-content: center; transition: 0.2s;
+        }
+
+        .option-card {
+            width: 120px; height: 120px; background: white; border: 4px solid #ddd;
+            border-radius: 20px; display: flex; align-items: center; justify-content: center;
+            font-size: 60px; cursor: pointer; transition: 0.2s;
+        }
+
+        #feedback-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.97); display: none;
+            flex-direction: column; align-items: center; justify-content: center;
+            z-index: 1000;
+        }
+        
+        .retry-msg { color: var(--error); font-size: 26px; margin-bottom: 20px; font-weight: bold; }
+        .success-msg { color: var(--success); font-size: 30px; font-weight: bold; }
+
+        .progress-bar {
+            width: 80%; height: 12px; background: #ddd; border-radius: 10px;
+            margin-bottom: 20px; overflow: hidden;
+        }
+        #progress-fill { height: 100%; background: var(--success); width: 0%; transition: 0.3s; }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    
+    <div id="screen-home" class="screen active">
+        <h1 class="title-main">Aprendamos las<br>Vocales</h1>
+        <div class="icons-home">
+            <div class="icon-box">🎨</div>
+            <div class="icon-box">📚</div>
+        </div>
+        <p class="welcome-text">¡Hola amiguito! ¿Listo para jugar?</p>
+        <button class="btn-comenzar" onclick="goTo('screen-select')">Comenzar</button>
+    </div>
+
+    <div id="screen-select" class="screen">
+        <h2 style="color:var(--primary-coral); font-size: 30px; margin-bottom: 20px;">Toca una vocal</h2>
+        <div class="vowel-grid">
+            <button class="vowel-btn" style="background:#FF6B6B" onclick="initVowel('A')">A</button>
+            <button class="vowel-btn" style="background:#4ECDC4" onclick="initVowel('E')">E</button>
+            <button class="vowel-btn" style="background:#45B7D1" onclick="initVowel('I')">I</button>
+            <button class="vowel-btn" style="background:#96CEB4" onclick="initVowel('O')">O</button>
+            <button class="vowel-btn" style="background:#FFEEAD; color:#333; grid-column: span 2; margin: 0 auto; width: 150px;" onclick="initVowel('U')">U</button>
+        </div>
+    </div>
+
+    <div id="screen-game" class="screen">
+        <div class="progress-bar"><div id="progress-fill"></div></div>
+        <h3 id="instruction-text" style="font-size: 26px; color: #555;"></h3>
+        <div id="game-area" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-top: 20px;"></div>
+    </div>
+
+    <div id="screen-win" class="screen">
+        <div style="font-size: 100px;">🏆</div>
+        <h2 class="success-msg">¡LO LOGRASTE!</h2>
+        <p style="font-size: 20px;">Eres un experto en las vocales</p>
+        <button class="btn-comenzar" onclick="goTo('screen-select')">Jugar de nuevo</button>
+    </div>
+
+    <div id="feedback-overlay">
+        <div id="fb-icon" style="font-size: 100px; margin-bottom: 20px;"></div>
+        <p id="fb-text"></p>
+        <button id="btn-retry" class="btn-comenzar" style="display:none; background: #555; box-shadow: 0 8px #333;" onclick="closeFeedback()">Intentar nuevamente</button>
+    </div>
+
+</div>
+
+<script>
+    let activeVocal = '';
+    let currentStep = 1;
+
+    const database = {
+        'A': { items: ['⚓', '🐝', '🥑', '✈️', '🌈'], others: ['🐘', '🐱', '🚗', '🚢'] },
+        'E': { items: ['🐘', '🌟', '🌽', '🦔', '梯'], others: ['🐶', '🐢', '🏠', '🚗'] },
+        'I': { items: ['⛪', '🏝️', '🦎', '🍦', '🧥'], others: ['🐻', '🚗', '🐱', '🍌'] },
+        'O': { items: ['🐻', '👁️', '👂', '🥘', '🛳️'], others: ['🐜', '🏠', '🍌', '🍦'] },
+        'U': { items: ['🍇', '🦄', '💍', '💅', '🏹'], others: ['🔔', '🐢', '🐱', '🏠'] }
+    };
+
+    function goTo(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function speak(txt, slower = false) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = 'es-ES';
+        u.rate = slower ? 0.7 : 0.9;
+        u.pitch = 1.2;
+        window.speechSynthesis.speak(u);
+    }
+
+    function initVowel(v) {
+        activeVocal = v;
+        currentStep = 1;
+        speak(v, true); 
+        setTimeout(() => {
+            loadActivity();
+            goTo('screen-game');
+        }, 600);
+    }
+
+    function loadActivity() {
+        const area = document.getElementById('game-area');
+        const instruction = document.getElementById('instruction-text');
+        const progress = document.getElementById('progress-fill');
+        area.innerHTML = '';
+        
+        progress.style.width = (currentStep * 20) + "%";
+        const data = database[activeVocal];
+
+        if (currentStep === 1) {
+            instruction.innerText = `Toca la letra ${activeVocal}`;
+            speak(`Toca la letra ${activeVocal}`);
+            ['A','E','I','O','U'].sort(() => Math.random() - 0.5).forEach(l => createCard(l, l === activeVocal));
+        } 
+        else if (currentStep === 2) {
+            instruction.innerText = `¿Qué empieza con ${activeVocal}?`;
+            speak(`¿Qué dibujo empieza con la vocal ${activeVocal}?`);
+            createCard(data.items[0], true);
+            createCard(data.others[0], false);
+        }
+        else if (currentStep === 3) {
+            instruction.innerText = `Busca la ${activeVocal}`;
+            speak(`¡Busca otra vez la vocal ${activeVocal}!`);
+            const options = [activeVocal, 'X', 'M', 'L'].sort(() => Math.random() - 0.5);
+            options.forEach(opt => createCard(opt, opt === activeVocal));
+        }
+        else if (currentStep === 4) {
+            instruction.innerText = `¿Cuál es ${activeVocal}?`;
+            speak(`Señala cuál de estos empieza con ${activeVocal}`);
+            createCard(data.others[1], false);
+            createCard(data.items[1], true);
+        }
+        else if (currentStep === 5) {
+            instruction.innerText = `¡Última! Toca la ${activeVocal}`;
+            speak(`¡Ya casi! Toca por última vez la letra ${activeVocal}`);
+            createCard('S', false);
+            createCard(activeVocal, true);
+        }
+    }
+
+    function createCard(content, isCorrect) {
+        const div = document.createElement('div');
+        div.className = 'option-card';
+        div.innerHTML = content;
+        div.onclick = () => validate(isCorrect);
+        document.getElementById('game-area').appendChild(div);
+    }
+
+    function validate(isCorrect) {
+        const overlay = document.getElementById('feedback-overlay');
+        const text = document.getElementById('fb-text');
+        const icon = document.getElementById('fb-icon');
+        const btn = document.getElementById('btn-retry');
+
+        overlay.style.display = 'flex';
+
+        if(isCorrect) {
+            icon.innerText = "🌟";
+            text.innerHTML = "<span class='success-msg'>¡EXCELENTE!</span>";
+            btn.style.display = 'none';
+            speak("¡Muy bien hecho!");
+            
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                if(currentStep < 5) {
+                    currentStep++;
+                    loadActivity();
+                } else {
+                    speak("¡Felicidades! ¡Lo lograste!");
+                    goTo('screen-win');
+                }
+            }, 1800);
+        } else {
+            icon.innerText = "🤔";
+            text.innerHTML = "<span class='retry-msg'>INTÉNTALO NUEVAMENTE</span>";
+            btn.style.display = 'block';
+            speak("Esa no es, ¡Inténtalo nuevamente!");
+        }
+    }
+
+    function closeFeedback() {
+        document.getElementById('feedback-overlay').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
